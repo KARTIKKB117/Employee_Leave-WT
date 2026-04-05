@@ -1,0 +1,97 @@
+@model List<LeaveManagementSystem.Models.LeaveRequest>
+@{
+    ViewData["Title"] = "Leave History";
+    ViewData["Active"] = "History";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Leave History</h4>
+        <p class="text-muted small mb-0">All your leave requests</p>
+    </div>
+    <a href="/Employee/ApplyLeave" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-circle me-1"></i>Apply Leave
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-clock-history me-2 text-primary"></i>Leave Requests (@Model.Count)
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                No leave requests found.
+                <br /><a href="/Employee/ApplyLeave" class="btn btn-primary btn-sm mt-3">Apply Now</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Leave Type</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Days</th>
+                            <th>Applied On</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.Count; i++)
+                        {
+                            var leave = Model[i];
+                            <tr>
+                                <td class="text-muted small">@(i + 1)</td>
+                                <td>
+                                    <span class="fw-semibold">@leave.LeaveType</span>
+                                    @if (leave.IsHalfDay)
+                                    {
+                                        <span class="badge bg-info text-dark ms-1">Half Day</span>
+                                    }
+                                </td>
+                                <td>@leave.StartDate.ToString("dd MMM yyyy")</td>
+                                <td>@leave.EndDate.ToString("dd MMM yyyy")</td>
+                                <td><span class="badge bg-secondary">@leave.TotalDays day(s)</span></td>
+                                <td class="text-muted small">@leave.AppliedOn.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    @if (leave.Status == "Approved")
+                                    {
+                                        <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Approved</span>
+                                    }
+                                    else if (leave.Status == "Rejected")
+                                    {
+                                        <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Rejected</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>Pending</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (leave.Status == "Approved")
+                                    {
+                                        <a href="/Employee/PrintLeave/@leave.LeaveId"
+                                           class="btn btn-outline-success btn-sm" target="_blank">
+                                            <i class="bi bi-printer me-1"></i>Print
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

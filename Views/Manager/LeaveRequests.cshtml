@@ -1,0 +1,143 @@
+@model List<LeaveManagementSystem.Models.LeaveRequest>
+@{
+    ViewData["Title"] = "Leave Requests";
+    ViewData["Active"] = "Requests";
+    string filter = ViewBag.Filter ?? "All";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Leave Requests</h4>
+        <p class="text-muted small mb-0">Review and manage employee leave applications</p>
+    </div>
+</div>
+
+<!-- Filter Tabs -->
+<ul class="nav nav-tabs mb-3">
+    @foreach (var f in new[] { "All", "Pending", "Approved", "Rejected" })
+    {
+        <li class="nav-item">
+            <a class="nav-link @(filter == f ? "active" : "")"
+               href="/Manager/LeaveRequests?filter=@f">@f</a>
+        </li>
+    }
+</ul>
+
+<div class="card">
+    <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-list-check me-2 text-primary"></i>
+        @filter Requests (@Model.Count)
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-inbox fs-1 d-block mb-2"></i>No @filter.ToLower() requests found.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Employee</th>
+                            <th>Leave Type</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Days</th>
+                            <th>Reason</th>
+                            <th>Applied On</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.Count; i++)
+                        {
+                            var req = Model[i];
+                            <tr>
+                                <td class="text-muted small">@(i + 1)</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center"
+                                             style="width:34px;height:34px;font-size:.85rem;flex-shrink:0;">
+                                            @req.Employee?.Name[0]
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold">@req.Employee?.Name</div>
+                                            <div class="text-muted" style="font-size:.78rem;">@req.Employee?.Department</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    @req.LeaveType
+                                    @if (req.IsHalfDay)
+                                    {
+                                        <span class="badge bg-info text-dark">Half</span>
+                                    }
+                                </td>
+                                <td>@req.StartDate.ToString("dd MMM yyyy")</td>
+                                <td>@req.EndDate.ToString("dd MMM yyyy")</td>
+                                <td><span class="badge bg-secondary">@req.TotalDays</span></td>
+                                <td>
+                                    <span class="text-muted small"
+                                          title="@req.Reason"
+                                          style="cursor:pointer;"
+                                          data-bs-toggle="tooltip">
+                                        @(req.Reason.Length > 30 ? req.Reason.Substring(0, 30) + "..." : req.Reason)
+                                    </span>
+                                </td>
+                                <td class="text-muted small">@req.AppliedOn.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    @if (req.Status == "Approved")
+                                    { <span class="badge bg-success">Approved</span> }
+                                    else if (req.Status == "Rejected")
+                                    { <span class="badge bg-danger">Rejected</span> }
+                                    else
+                                    { <span class="badge bg-warning text-dark">Pending</span> }
+                                </td>
+                                <td>
+                                    @if (req.Status == "Pending")
+                                    {
+                                        <div class="d-flex gap-1">
+                                            <!-- Approve -->
+                                            <form method="post" action="/Manager/ApproveLeave">
+                                                <input type="hidden" name="leaveId" value="@req.LeaveId" />
+                                                <button type="submit" class="btn btn-success btn-sm"
+                                                        onclick="return confirm('Approve this leave?')">
+                                                    <i class="bi bi-check-lg"></i>
+                                                </button>
+                                            </form>
+                                            <!-- Reject -->
+                                            <form method="post" action="/Manager/RejectLeave">
+                                                <input type="hidden" name="leaveId" value="@req.LeaveId" />
+                                                <button type="submit" class="btn btn-danger btn-sm"
+                                                        onclick="return confirm('Reject this leave?')">
+                                                    <i class="bi bi-x-lg"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Enable Bootstrap tooltips for truncated reasons
+    var tooltips = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltips.forEach(function (el) { new bootstrap.Tooltip(el); });
+</script>
+}

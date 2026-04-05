@@ -1,0 +1,55 @@
+@{
+    ViewData["Title"] = "Login";
+    Layout = "_Layout";
+}
+
+<div class="min-vh-100 d-flex align-items-center justify-content-center"
+     style="background: linear-gradient(135deg, #1e3a5f 0%, #2e5b9a 100%);">
+    <div class="col-md-4 col-sm-10 col-11">
+        <!-- Logo / Header -->
+        <div class="text-center text-white mb-4">
+            <div class="display-4 mb-2"><i class="bi bi-calendar2-check"></i></div>
+            <h2 class="fw-bold">Leave Management</h2>
+            <p class="text-white-50">Employee Portal</p>
+        </div>
+
+        <div class="card shadow-lg p-4">
+            <h5 class="card-title fw-semibold mb-4 text-center">Sign In to Your Account</h5>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-circle me-2"></i>@ViewBag.Error
+                </div>
+            }
+
+            <form method="post" action="/Account/Login">
+                <div class="mb-3">
+                    <label class="form-label">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                        <input type="email" name="email" class="form-control" placeholder="Enter your email" required />
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <input type="password" name="password" class="form-control" placeholder="Enter your password" required />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                </button>
+            </form>
+
+            <div class="text-center mt-3">
+                <a href="/Account/ForgotPassword" class="text-decoration-none text-muted small">
+                    <i class="bi bi-question-circle me-1"></i>Forgot Password?
+                </a>
+            </div>
+        </div>
+
+        <!-- Demo credentials removed -->
+    </div>
+</div>

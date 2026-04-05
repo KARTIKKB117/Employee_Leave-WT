@@ -1,0 +1,145 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Active"] = "Dashboard";
+}
+
+@{
+    var balance = ViewBag.Balance as LeaveManagementSystem.Models.LeaveBalance;
+    var recentLeaves = ViewBag.RecentLeaves as List<LeaveManagementSystem.Models.LeaveRequest>;
+}
+
+<h4 class="fw-bold mb-1">Welcome, @ViewBag.UserName! 👋</h4>
+<p class="text-muted mb-4">Here's your leave overview for today.</p>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card border-primary h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="text-muted small mb-1">Total Leaves</p>
+                    <h2 class="fw-bold text-primary mb-0">@(balance?.TotalLeaves ?? 0)</h2>
+                    <p class="small text-muted mb-0">Annual Entitlement</p>
+                </div>
+                <div class="text-primary fs-1 opacity-25"><i class="bi bi-calendar3"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card border-danger h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="text-muted small mb-1">Used Leaves</p>
+                    <h2 class="fw-bold text-danger mb-0">@(balance?.UsedLeaves ?? 0)</h2>
+                    <p class="small text-muted mb-0">Days taken</p>
+                </div>
+                <div class="text-danger fs-1 opacity-25"><i class="bi bi-calendar-x"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card border-success h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="text-muted small mb-1">Remaining Leaves</p>
+                    <h2 class="fw-bold text-success mb-0">@(balance?.RemainingLeaves ?? 0)</h2>
+                    <p class="small text-muted mb-0">Days available</p>
+                </div>
+                <div class="text-success fs-1 opacity-25"><i class="bi bi-calendar-check"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Leave Progress Bar -->
+@if (balance != null && balance.TotalLeaves > 0)
+{
+    double usedPercent = (balance.UsedLeaves / balance.TotalLeaves) * 100;
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between mb-1">
+                <span class="small fw-semibold">Leave Usage</span>
+                <span class="small text-muted">@balance.UsedLeaves / @balance.TotalLeaves days</span>
+            </div>
+            <div class="progress" style="height:10px;">
+                <div class="progress-bar bg-primary" style="width:@usedPercent%"></div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Quick Actions -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <a href="/Employee/ApplyLeave" class="card text-decoration-none h-100">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-plus-circle-fill text-primary fs-2 mb-2 d-block"></i>
+                <h6 class="fw-semibold mb-0">Apply for Leave</h6>
+                <p class="text-muted small mb-0">Submit a new leave request</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6">
+        <a href="/Employee/LeaveHistory" class="card text-decoration-none h-100">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-clock-history text-warning fs-2 mb-2 d-block"></i>
+                <h6 class="fw-semibold mb-0">Leave History</h6>
+                <p class="text-muted small mb-0">View all your leave requests</p>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Recent Leave Requests -->
+<div class="card">
+    <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-clock-history me-2 text-primary"></i>Recent Leave Requests
+    </div>
+    <div class="card-body p-0">
+        @if (recentLeaves == null || !recentLeaves.Any())
+        {
+            <p class="text-muted text-center py-4">No leave requests yet.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Type</th>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Days</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var leave in recentLeaves)
+                        {
+                            <tr>
+                                <td>@leave.LeaveType</td>
+                                <td>@leave.StartDate.ToString("dd MMM yyyy")</td>
+                                <td>@leave.EndDate.ToString("dd MMM yyyy")</td>
+                                <td>@leave.TotalDays</td>
+                                <td>
+                                    @if (leave.Status == "Approved")
+                                    {
+                                        <span class="badge bg-success">Approved</span>
+                                    }
+                                    else if (leave.Status == "Rejected")
+                                    {
+                                        <span class="badge bg-danger">Rejected</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
